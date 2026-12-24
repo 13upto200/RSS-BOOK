@@ -344,7 +344,7 @@ RSS-BOOK/
 RSS-BOOK kommt **ohne Bundler oder externe Build-Abhängigkeiten** aus. Die Testsuite nutzt den integrierten Node.js Test-Runner:
 
 ```bash
-# Gesamte Testsuite ausführen (92 automatisierte Tests | 100% bestanden)
+# Gesamte Testsuite ausführen (100 automatisierte Tests | 100% bestanden)
 npm test
 ```
 

@@ -346,7 +346,7 @@ RSS-BOOK/
 RSS-BOOK has **zero external build or bundling dependencies**. It executes natively on Node.js built-in test runner:
 
 ```bash
-# Run the complete test suite (92 passed tests | 100% green)
+# Run the complete test suite
 npm test
 ```
 
