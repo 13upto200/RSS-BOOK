@@ -7,6 +7,7 @@ import {
 } from "./lib/storage.js";
 import { fetchFeedAndParse } from "./lib/rss.js";
 import { ensureFeedFolder, addItemsToBookmarks, pruneOldBookmarks } from "./lib/bookmarks.js";
+import { t } from "./lib/i18n.js";
 import { collectFeedLinksFromDocument, probeCommonFeedPaths } from "./lib/discovery.js";
 
 const ALARM_NAME = "rss-book-tick";
@@ -113,18 +114,12 @@ async function initializeServiceWorkerLifecycle() {
 
 export function computeAlarmPlan(settings = {}, feeds = []) {
   const safeFeeds = Array.isArray(feeds) ? feeds : [];
-  let intervalMinutes = sanitizeAlarmMinutes(settings?.globalIntervalMinutes);
-  let alarmSource = intervalMinutes > 0 ? "global" : "disabled";
-
-  if (intervalMinutes <= 0) {
-    const feedIntervals = safeFeeds
-      .map((feed) => sanitizeAlarmMinutes(feed?.intervalMinutes))
-      .filter((minutes) => minutes > 0);
-    if (feedIntervals.length > 0) {
-      intervalMinutes = Math.min(...feedIntervals);
-      alarmSource = "feed";
-    }
-  }
+  // The alarm rings as often as the most frequent feed needs it; each feed then checks its own turn.
+  const globalMinutes = sanitizeAlarmMinutes(settings?.globalIntervalMinutes);
+  const all = [globalMinutes, ...safeFeeds.map((feed) => sanitizeAlarmMinutes(feed?.intervalMinutes))]
+    .filter((minutes) => minutes > 0);
+  const intervalMinutes = all.length > 0 ? Math.min(...all) : 0;
+  const alarmSource = intervalMinutes <= 0 ? "disabled" : intervalMinutes === globalMinutes ? "global" : "feed";
 
   return {
     intervalMinutes,
@@ -184,7 +179,7 @@ async function runUpdateCycle(reason) {
         await updateOneFeed(feed.id);
       } catch (err) {
         console.error(`[RSS-BOOK] Error updating feed ${feed.url}:`, err);
-        await patchExistingFeed(feed.id, { lastError: err?.message || String(err), lastFetch: Date.now() });
+        await patchExistingFeed(feed.id, { lastError: t("errUpdate"), lastFetch: Date.now() });
       }
     }
 
@@ -215,15 +210,12 @@ export function shouldUpdateFeedForReason(feed, reason, settings = {}, now = Dat
   if (!isPlainObject(feed)) return false;
   if (reason !== "alarm") return true;
 
-  const feedInterval = sanitizeAlarmMinutes(feed.intervalMinutes);
-  if (feedInterval > 0) {
-    const lastFetch = Number(feed.lastFetch);
-    if (!Number.isFinite(lastFetch) || lastFetch <= 0) return true;
-    return (now - lastFetch) >= feedInterval * 60_000;
-  }
-
-  const globalInterval = sanitizeAlarmMinutes(settings?.globalIntervalMinutes);
-  return globalInterval > 0;
+  const interval = sanitizeAlarmMinutes(feed.intervalMinutes) || sanitizeAlarmMinutes(settings?.globalIntervalMinutes);
+  if (interval <= 0) return false;
+  const lastFetch = Number(feed.lastFetch);
+  if (!Number.isFinite(lastFetch) || lastFetch <= 0) return true;
+  // The last fetch ended a moment after the alarm that started it
+  return now - lastFetch >= interval * 60_000 - 30_000;
 }
 
 async function updateOneFeed(feedId) {
@@ -248,7 +240,7 @@ async function _executeSingleFeedUpdate(feedId) {
   if (!feed || !feed.enabled) return;
 
   if (!isHttpFeedUrl(feed.url)) {
-    await patchExistingFeed(feedId, { lastFetch: Date.now(), lastError: "Invalid feed URL" });
+    await patchExistingFeed(feedId, { lastFetch: Date.now(), lastError: t("errAddress") });
     return;
   }
 
@@ -263,7 +255,7 @@ async function _executeSingleFeedUpdate(feedId) {
   if (!currentFeed || !currentFeed.enabled) return;
 
   if (!parsed) {
-    await patchExistingFeed(feedId, { lastFetch: Date.now(), lastError: "Feed not reachable or invalid format" });
+    await patchExistingFeed(feedId, { lastFetch: Date.now(), lastError: t("errUnreachable") });
     return;
   }
 
@@ -290,7 +282,7 @@ async function _executeSingleFeedUpdate(feedId) {
   const activeFeed = postFolderFeeds?.[feedId];
   if (!activeFeed || !activeFeed.enabled) return;
 
-  const { addedCount, newestTitles } = await addItemsToBookmarks(
+  const { addedCount, newestTitles, more } = await addItemsToBookmarks(
     { ...activeFeed, bookmarkFolderId: folderId },
     folderId,
     parsed.items
@@ -304,8 +296,9 @@ async function _executeSingleFeedUpdate(feedId) {
     bookmarkFolderId: folderId,
     lastFetch: Date.now(),
     lastError: "",
-    lastEtag: parsed.etag ?? activeFeed.lastEtag,
-    lastModified: parsed.lastModified ?? activeFeed.lastModified,
+    // Entries are left over: without these two the server sends the whole feed again, not "unchanged".
+    lastEtag: more ? "" : parsed.etag ?? activeFeed.lastEtag,
+    lastModified: more ? "" : parsed.lastModified ?? activeFeed.lastModified,
     title: activeFeed.title || parsed.title
   });
 }

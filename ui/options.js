@@ -87,7 +87,7 @@ document.getElementById("addBtn").addEventListener("click", async () => {
 
   const url = sanitizeFeedUrl(rawUrl);
   if (!url) {
-    showStatus("feedStatus", t("popupError", ["Invalid feed URL"]), true);
+    showStatus("feedStatus", t("errAddress"), true);
     return;
   }
 

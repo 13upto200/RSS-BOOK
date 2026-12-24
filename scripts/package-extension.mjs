@@ -147,6 +147,15 @@ async function validatePackageEntries(rootDir, entries) {
   const packageJson = await readJson(rootDir, "package.json");
   const names = new Set(entries.map((entry) => entry.name));
 
+  // A file left out because of its name would only be missed in the store.
+  for (const entry of entries.filter((e) => /\.m?js$/.test(e.name))) {
+    const code = await fs.readFile(entry.absolutePath, "utf8");
+    for (const [, target] of code.matchAll(/\bfrom\s+["'](\.{1,2}\/[^"']+)["']/g)) {
+      const name = path.posix.join(path.posix.dirname(entry.name), target);
+      if (!names.has(name)) throw new Error(`${entry.name} imports ${name}, which is not in the package`);
+    }
+  }
+
   if (manifest.version !== packageJson.version) {
     throw new Error(`Version mismatch: manifest ${manifest.version} != package ${packageJson.version}`);
   }
