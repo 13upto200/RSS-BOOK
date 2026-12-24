@@ -1,4 +1,5 @@
 # Interne Dateien
+/MARKETING-LOG.txt
 AUFGABEN.txt
 TEST.txt
 TESTS.txt
@@ -17,9 +18,7 @@ token.json
 * (copy)*
 *conflicted copy*
 *-WORKSTATION*
-*-WORKSTATION-LG*
 *-ASUS*
-*-ASUS-GEI*
 *-LAPTOP*
 *-Mac Studio*
 *-MacBook*

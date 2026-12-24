@@ -66,14 +66,9 @@ test("metadata: Target Personas [PERSONA-01] through [PERSONA-04] are documented
   }
 });
 
-test("metadata: Comparative matrix against 4 alternatives is documented in both READMEs", () => {
+test("metadata: Core invariants are documented in both READMEs", () => {
   const readmeEn = readText("README.md");
   const readmeDe = readText("README_de.md");
-
-  for (const alt of ["Feedly", "Inoreader", "Feedbro", "Fluent Reader"]) {
-    assert.ok(readmeEn.includes(alt), `README.md missing alternative ${alt}`);
-    assert.ok(readmeDe.includes(alt), `README_de.md missing alternative ${alt}`);
-  }
 
   for (const inv of ["INV-LOCAL-01", "INV-LOCAL-05", "INV-LOCAL-10"]) {
     assert.ok(readmeEn.includes(inv), `README.md missing invariant ${inv}`);
@@ -115,8 +110,10 @@ test("metadata: llms.txt has no merge conflicts, is updated, and reflects archit
   assert.ok(llms.includes("Quick Navigation"), "llms.txt must reference quick navigation");
 });
 
-test("metadata: MARKETING-LOG.txt exists and records Pfad B discoverability audit", () => {
-  assert.ok(fs.existsSync(path.join(rootDir, "MARKETING-LOG.txt")), "MARKETING-LOG.txt must exist");
+test("metadata: the internal marketing log is ignored and audited when present", () => {
+  assert.match(readText(".gitignore"), /^\/MARKETING-LOG\.txt\r?$/m);
+  if (!fs.existsSync(path.join(rootDir, "MARKETING-LOG.txt"))) return;
+
   const log = readText("MARKETING-LOG.txt");
   assert.ok(log.includes("Pfad B"), "MARKETING-LOG.txt must record Pfad B audit");
   assert.ok(log.includes("2026-09-18"), "MARKETING-LOG.txt must record date 2026-09-18");
@@ -156,7 +153,10 @@ test("metadata: .gitignore protects against multi-host conflict files and lock p
 test("metadata: SECURITY.md documents supported versions and SLA", () => {
   const sec = readText("SECURITY.md");
   assert.ok(sec.includes("1.1.x"), "SECURITY.md must list 1.1.x as supported");
-  assert.ok(sec.includes("security@open-bricks.org"), "SECURITY.md must list umbrella security contact");
+  const fallback = "https://github.com/file-bricks/RSS-BOOK/issues/new?title=Security%20contact%20request";
+  const [german, english] = sec.split("## English");
+  assert.ok(german.includes(fallback), "German policy must link the contact-only fallback");
+  assert.ok(english?.includes(fallback), "English policy must link the contact-only fallback");
   assert.ok(sec.includes("48"), "SECURITY.md must commit to 48h initial response SLA");
 });
 

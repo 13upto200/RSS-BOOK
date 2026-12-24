@@ -35,16 +35,9 @@ function toZipPath(relativePath) {
 
 export function isExcludedPackageArtifact(entryName) {
   if (typeof entryName !== "string" || !entryName) return true;
-  if (entryName.startsWith(".") || entryName.endsWith("~")) return true;
-  if (/^LOCK(\.|$)/i.test(entryName)) return true;
-  if (/^(desktop\.ini|thumbs\.db)$/i.test(entryName)) return true;
-  if (/\.(bak|tmp|orig|rej|swp|old)$/i.test(entryName)) return true;
-  if (/_(BUGSWEEP|BACKUP)_(PRE|FINAL)_/i.test(entryName)) return true;
-  if (/conflicted copy/i.test(entryName)) return true;
-  if (/-(WORKSTATION|ASUS|LAPTOP|MAC[-_ ]?STUDIO)[A-Za-z0-9_-]*(\.[^.]+)?$/i.test(entryName)) {
-    return true;
-  }
-  return false;
+  // Our own files are lower case without spaces. Lock files, copies and sync conflicts are not.
+  if (!/^[a-z0-9_-]+(\.[a-z0-9]+)*$|^[a-z]{2,3}_[A-Z]{2}$/.test(entryName)) return true;
+  return /\.(bak|tmp|orig|rej|swp|old|ini|db|txt)$/.test(entryName);
 }
 
 function validateSafeOutputFileName(fileName) {
@@ -119,7 +112,10 @@ async function collectFiles(rootDir, relativeDir) {
   const files = [];
 
   for (const entry of dirEntries.sort((a, b) => a.name.localeCompare(b.name))) {
-    if (isExcludedPackageArtifact(entry.name)) continue;
+    if (isExcludedPackageArtifact(entry.name)) {
+      console.warn(`Not packed: ${relativeDir}/${entry.name}`);
+      continue;
+    }
     const relativePath = path.join(relativeDir, entry.name);
     if (entry.isDirectory()) {
       files.push(...(await collectFiles(rootDir, relativePath)));

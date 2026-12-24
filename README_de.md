@@ -12,7 +12,6 @@ Lesezeichen-basierte RSS- und Atom-Feed-Reader Browser-Erweiterung für Chrome, 
 ![Ecosystem: file-bricks](https://img.shields.io/badge/Ecosystem-file--bricks-4F46E5)
 ![Umbrella: open-bricks](https://img.shields.io/badge/Umbrella-open--bricks-0EA5E9)
 ![CI](https://github.com/file-bricks/RSS-BOOK/actions/workflows/ci.yml/badge.svg)
-![Tests](https://img.shields.io/badge/Tests-99%20passed%20%7C%202%20skipped-brightgreen)
 
 RSS-BOOK ist ein datenschutzfreundlicher RSS- und Atom-Feed-Reader für Chromium-Browser.
 Anstatt ein weiteres Konto oder eine Cloud-Datenbank anzulegen, speichert die Erweiterung Feed-Einträge direkt als
@@ -33,7 +32,7 @@ Sie wurde für Leser entwickelt, die eine schlanke Chrome Web Store RSS-Erweiter
 2. [Kernmission & Hauptvorteile](#2-kernmission--hauptvorteile) (`#2-core-mission--key-benefits`)
 3. [Zielgruppen-Personas & Anwendungsfälle](#3-zielgruppen-personas--anwendungsfaelle) (`#3-target-personas--use-cases`)
 4. [Suchanfragen & SEO](#4-suchanfragen--seo) (`#4-high-intent-search-queries--seo`)
-5. [Vergleichsmatrix & Alternativen](#5-vergleichsmatrix--alternativen) (`#5-comparative-matrix--alternatives`)
+5. [Eigenschaften im Überblick](#5-vergleichsmatrix--alternativen) (`#5-comparative-matrix--alternatives`)
 6. [Installation & Browser-Stores](#6-installation--browser-stores) (`#6-installation--browser-stores`)
 7. [Schnelleinstieg & Funktionsweise](#7-schnelleinstieg--funktionsweise) (`#7-quick-start--how-it-works`)
 8. [Funktionen & Merkmale](#8-funktionen--merkmale) (`#8-features--capabilities`)
@@ -186,22 +185,20 @@ Atom Feed Reader Chromium ohne Tracking
 ---
 
 <a id="vergleichsmatrix--alternativen"></a><a id="comparative-matrix--alternatives"></a><a id="5-vergleichsmatrix--alternativen"></a><a id="5-comparative-matrix--alternatives"></a>
-## 5. Vergleichsmatrix & Alternativen
+## 5. Eigenschaften im Überblick
 
-Vergleich von RSS-BOOK mit gängigen Alternativen anhand von 10 Kriterien, abgebildet auf die Systeminvarianten:
-
-| Kriterium & Invariante | **RSS-BOOK** (file-bricks) | Cloud-Aggregatoren (Feedly / Inoreader) | Klassische Erweiterungen (Feedbro) | Desktop-Programme (Fluent Reader) |
-|---|---|---|---|---|
-| **Konto-Erfordernis** (`INV-LOCAL-01`) | **Keine (Null Registrierung)** | Zwingendes Cloud-Konto | Keine | Keine |
-| **Telemetrie & Tracking** (`INV-LOCAL-02`) | **Keine / Rein lokal** | Umfassende Lese-Analytik & Werbung | Drittanbieter-Analytik | Minimal / Keine |
-| **Geräte-Synchronisation** (`INV-LOCAL-03`) | **Nativer Chromium Lesezeichen-Sync** | Proprietäre Cloud-Datenbank | Manueller Export / Bezahl-Sync | Drittanbieter-Cloud / WebDAV |
-| **Offline-Nutzung** (`INV-LOCAL-04`) | **Vollständig (Native Lesezeichen)** | Eingeschränkt / Bezahlfunktion | Lokaler Speicher-Cache | Lokale SQLite-Datenbank |
-| **Erweiterungs-Standard** (`INV-LOCAL-05`) | **Manifest V3 Nativ** | Web-App / PWA | Veraltetes MV2 / Schweres MV3 | Nicht zutreffend (Desktop-App) |
-| **Ressourcenverbrauch** (`INV-LOCAL-06`) | **0% im Leerlauf (schläft)** | Hoch (Permanenter Tab-Speicher) | Permanente Hintergrundseite | Moderat bis hoher RAM-Bedarf |
-| **Export-Portabilität** (`INV-LOCAL-07`) | **OPML + Windows `.url`-Dateien** | Nur OPML (oft eingeschränkt) | Nur OPML | Nur OPML |
-| **Datenhoheit** (`INV-LOCAL-08`) | **Nutzer besitzt Lesezeichen** | Abhängigkeit vom Anbieter | Erweiterungs-Speicher | Lokale Anwendungsdaten |
-| **Parser-Resilienz** (`INV-LOCAL-09`) | **CDATA- & Entity-sicher** | Serverseitige Bereinigung | Clientseitiges Regex | XML-DOM-Parser |
-| **Lizenz & Prüfbarkeit** (`INV-LOCAL-10`) | **MIT / 0 Abhängigkeiten** | Proprietäres SaaS | Proprietär / Closed Source | Open Source / Electron |
+| Kriterium & Invariante | **RSS-BOOK** (file-bricks) |
+|---|---|
+| **Konto-Erfordernis** (`INV-LOCAL-01`) | **Keine (Null Registrierung)** |
+| **Telemetrie & Tracking** (`INV-LOCAL-02`) | **Keine / Rein lokal** |
+| **Geräte-Synchronisation** (`INV-LOCAL-03`) | **Nativer Chromium Lesezeichen-Sync** |
+| **Offline-Nutzung** (`INV-LOCAL-04`) | **Vollständig (Native Lesezeichen)** |
+| **Erweiterungs-Standard** (`INV-LOCAL-05`) | **Manifest V3 Nativ** |
+| **Ressourcenverbrauch** (`INV-LOCAL-06`) | **0% im Leerlauf (schläft)** |
+| **Export-Portabilität** (`INV-LOCAL-07`) | **OPML + Windows `.url`-Dateien** |
+| **Datenhoheit** (`INV-LOCAL-08`) | **Nutzer besitzt Lesezeichen** |
+| **Parser-Resilienz** (`INV-LOCAL-09`) | **CDATA- & Entity-sicher** |
+| **Lizenz & Prüfbarkeit** (`INV-LOCAL-10`) | **MIT / 0 Abhängigkeiten** |
 
 ---
 

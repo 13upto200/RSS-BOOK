@@ -160,8 +160,10 @@ test("BS-03: sw.js coalesces concurrent updateFeed calls for the same feed and n
     lifecycle: {}
   }, 1);
 
+  store.feeds.feedLate = { ...store.feeds.feedUnsub, id: "feedLate", url: "https://example.test/late.xml", title: "Late Feed" };
   const createdFolders = [];
   const createdBookmarks = [];
+  const removedFolders = [];
 
   globalThis.fetch = async (url) => {
     await new Promise((r) => setTimeout(r, 25));
@@ -200,11 +202,14 @@ test("BS-03: sw.js coalesces concurrent updateFeed calls for the same feed and n
       async create(payload) {
         if (!payload.url) {
           createdFolders.push(payload);
+          // Unsubscribed while the browser is creating the folder
+          if (payload.title === "Late Feed") delete store.feeds.feedLate;
           return { id: `folder-${createdFolders.length}` };
         }
         createdBookmarks.push(payload);
         return { id: `bm-${createdBookmarks.length}` };
-      }
+      },
+      async remove(id) { removedFolders.push(id); }
     }
   };
 
@@ -233,6 +238,12 @@ test("BS-03: sw.js coalesces concurrent updateFeed calls for the same feed and n
   await invokeMsg({ action: "updateFeed", feedId: "feedUnsub" });
   assert.equal("feedUnsub" in store.feeds, false, "unsubscribed feed must not be resurrected in storage after fetch completes");
   assert.equal(createdFolders.length, 1, "unsubscribed feed must not create a new bookmark folder after removal");
+
+  await new Promise((resolve) => {
+    listeners.onMessage({ action: "updateFeed", feedId: "feedLate" }, { id: "rss-book-self" }, resolve);
+  });
+  assert.equal(createdFolders.at(-1).title, "Late Feed");
+  assert.deepEqual(removedFolders, [`folder-${createdFolders.length}`], "a folder without a feed must not stay behind");
 });
 
 test("BS-04: sw.js clamps invalid/fractional alarm periods, skips ensureAlarm on metadata-only feed writes, and initializes full default settings", async () => {
@@ -545,6 +556,19 @@ test("BS-07: i18n.js works without global chrome.i18n and package-extension.mjs 
     fs.writeFileSync(path.join(tempRoot, "lib", "notes.bak"), "bak");
     fs.writeFileSync(path.join(tempRoot, "lib", ".DS_Store"), "junk");
     fs.writeFileSync(path.join(tempRoot, "ui", "LOCK.ui.txt"), "owner: test");
+    const before = (await collectPackageEntries(rootDir)).map((e) => e.name);
+    for (const name of [
+      "LOCK_agent.txt", "lock.txt", "storage (copy).js", "storage (Kopie).js", "popup-MacBook-Pro.js",
+      "popup-LAPTOP-HOST01 (2).js", "popup.sync-conflict-20260101-101010-ABCDEFG.js", "popup.js.old",
+    ]) {
+      fs.writeFileSync(path.join(tempRoot, "ui", name), "// private");
+    }
+    assert.deepEqual((await collectPackageEntries(tempRoot)).map((e) => e.name), before);
+    // Ordinary names stay in, also regional locales.
+    fs.writeFileSync(path.join(tempRoot, "ui", "feed-laptop.js"), "// ours");
+    fs.cpSync(path.join(rootDir, "_locales", "en"), path.join(tempRoot, "_locales", "pt_BR"), { recursive: true });
+    const more = (await collectPackageEntries(tempRoot)).map((e) => e.name);
+    assert.equal(more.length, before.length + 2);
 
     const entries = await collectPackageEntries(tempRoot);
     const names = entries.map((e) => e.name);
@@ -618,4 +642,25 @@ test("BS-02b: storage.js ignores inherited prototype keys in patchExistingFeed a
   }
   assert.equal(Object.getPrototypeOf(store.feeds), Object.prototype);
   assert.deepEqual(Object.keys(store.feeds), []);
+});
+
+test("BS-09: options page and service worker share one lock for the feed list", async () => {
+  const { store, storage } = createAsyncLagStorage({ feeds: { a: { id: "a" }, b: { id: "b" } } });
+  globalThis.chrome = { storage };
+  // One lock manager for all pages of an extension, as in the browser.
+  const queues = new Map();
+  const locks = {
+    request(name, fn) {
+      const run = (queues.get(name) ?? Promise.resolve()).then(() => fn());
+      queues.set(name, run.catch(() => {}));
+      return run;
+    },
+  };
+  Object.defineProperty(globalThis, "navigator", { value: { locks }, configurable: true });
+  const worker = await import(`../lib/storage.js?worker=${Date.now()}`);
+  const page = await import(`../lib/storage.js?page=${Date.now()}`);
+
+  const [removed] = await Promise.all([page.removeFeed("a"), worker.patchExistingFeed("b", { lastFetch: 5 })]);
+  assert.equal(removed.id, "a");
+  assert.deepEqual(store.feeds, { b: { id: "b", lastFetch: 5 } });
 });

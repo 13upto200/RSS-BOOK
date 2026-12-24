@@ -280,6 +280,11 @@ async function _executeSingleFeedUpdate(feedId) {
 
   let folderId = currentFeed.bookmarkFolderId;
   folderId = await ensureFeedFolder(currentFeed, folderId);
+  // Store the folder right away: whoever unsubscribes from now on knows it. If the feed is already gone, nobody does.
+  if (folderId !== currentFeed.bookmarkFolderId && !(await patchExistingFeed(feedId, { bookmarkFolderId: folderId }))) {
+    await chrome.bookmarks.remove(folderId).catch(() => {}); // refuses folders with content
+    return;
+  }
 
   const { feeds: postFolderFeeds } = await getState();
   const activeFeed = postFolderFeeds?.[feedId];

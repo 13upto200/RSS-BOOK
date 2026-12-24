@@ -284,8 +284,10 @@ async function renderFeeds() {
 
     // Remove feed
     card.querySelector("[data-action='remove']").addEventListener("click", async () => {
-      const { settings, feeds: latestFeeds } = await getState();
-      const folderId = latestFeeds?.[feed.id]?.bookmarkFolderId || feed.bookmarkFolderId;
+      const { settings } = await getState();
+      // First the feed, then its folder: a running update cannot add a folder nobody knows about.
+      const removed = await removeFeed(feed.id);
+      const folderId = removed?.bookmarkFolderId || feed.bookmarkFolderId;
       if (
         settings.deleteBookmarksOnUnsubscribe &&
         folderId &&
@@ -295,7 +297,6 @@ async function renderFeeds() {
           await chrome.bookmarks.removeTree(folderId);
         } catch { /* folder already gone */ }
       }
-      await removeFeed(feed.id);
       await renderFeeds();
     });
 

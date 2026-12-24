@@ -12,7 +12,6 @@ Bookmark-based RSS and Atom feed reader browser extension for Chrome, Edge, Brav
 ![Ecosystem: file-bricks](https://img.shields.io/badge/Ecosystem-file--bricks-4F46E5)
 ![Umbrella: open-bricks](https://img.shields.io/badge/Umbrella-open--bricks-0EA5E9)
 ![CI](https://github.com/file-bricks/RSS-BOOK/actions/workflows/ci.yml/badge.svg)
-![Tests](https://img.shields.io/badge/Tests-99%20passed%20%7C%202%20skipped-brightgreen)
 
 RSS-BOOK is a privacy-first RSS and Atom feed reader for Chromium browsers.
 Instead of creating another account or cloud database, it saves feed entries as
@@ -35,7 +34,7 @@ no tracking.
 2. [Core Mission & Key Benefits](#2-core-mission--key-benefits) (`#2-kernmission--hauptvorteile`)
 3. [Target Personas & Use Cases](#3-target-personas--use-cases) (`#3-zielgruppen-personas--anwendungsfaelle`)
 4. [High-Intent Search Queries & SEO](#4-high-intent-search-queries--seo) (`#4-suchanfragen--seo`)
-5. [Comparative Matrix vs Alternatives](#5-comparative-matrix--alternatives) (`#5-vergleichsmatrix--alternativen`)
+5. [At a glance](#5-comparative-matrix--alternatives) (`#5-vergleichsmatrix--alternativen`)
 6. [Installation & Browser Stores](#6-installation--browser-stores) (`#6-installation--browser-stores`)
 7. [Quick Start & How It Works](#7-quick-start--how-it-works) (`#7-schnelleinstieg--funktionsweise`)
 8. [Features & Capabilities](#8-features--capabilities) (`#8-funktionen--merkmale`)
@@ -188,22 +187,20 @@ export RSS bookmarks to Windows url shortcut files
 ---
 
 <a id="comparative-matrix--alternatives"></a><a id="vergleichsmatrix--alternativen"></a><a id="5-comparative-matrix--alternatives"></a><a id="5-vergleichsmatrix--alternativen"></a>
-## 5. Comparative Matrix vs Alternatives
+## 5. At a glance
 
-Evaluating RSS-BOOK against industry alternatives across 10 architectural criteria mapped to system invariants:
-
-| Criterion & Invariant | **RSS-BOOK** (file-bricks) | Cloud Aggregators (Feedly / Inoreader) | Standard Extensions (Feedbro) | Native Desktop Apps (Fluent Reader) |
-|---|---|---|---|---|
-| **Account Requirement** (`INV-LOCAL-01`) | **None (Zero Sign-up)** | Mandatory Cloud Account | None | None |
-| **Telemetry & Egress** (`INV-LOCAL-02`) | **Zero Telemetry / Local-Only** | Extensive Analytics & Tracking | Third-party analytics | Minimal / None |
-| **Cross-Device Sync** (`INV-LOCAL-03`) | **Native Chromium Bookmarks** | Proprietary Cloud Database | Manual export or paid sync | Third-party cloud/WebDAV |
-| **Offline Usability** (`INV-LOCAL-04`) | **Full (Native Bookmarks)** | Limited / Requires Paid Tier | Local storage cache | Local SQLite database |
-| **Extension Standard** (`INV-LOCAL-05`) | **Manifest V3 Native** | Web App / PWA | Legacy MV2 / Bulky MV3 | N/A (Desktop binary) |
-| **Resource Footprint** (`INV-LOCAL-06`) | **Zero Idle (Sleeps)** | High (Constant Tab Memory) | Persistent Background Page | Moderate-to-High OS RAM |
-| **Export Portability** (`INV-LOCAL-07`) | **OPML + Windows `.url` Files** | OPML Only (Often Gated) | OPML Only | OPML Only |
-| **Data Sovereignty** (`INV-LOCAL-08`) | **User Owns Bookmarks** | Vendor Lock-in | Browser Extension Storage | Local App Data |
-| **Parser Resiliency** (`INV-LOCAL-09`) | **CDATA & Single Entity Safe** | Server-side Sanitization | Client-side Regex | XML DOM Parser |
-| **License & Auditing** (`INV-LOCAL-10`) | **MIT / 0 Dependencies** | Proprietary SaaS | Proprietary / Closed Source | Open Source / Electron |
+| Criterion & Invariant | **RSS-BOOK** (file-bricks) |
+|---|---|
+| **Account Requirement** (`INV-LOCAL-01`) | **None (Zero Sign-up)** |
+| **Telemetry & Egress** (`INV-LOCAL-02`) | **Zero Telemetry / Local-Only** |
+| **Cross-Device Sync** (`INV-LOCAL-03`) | **Native Chromium Bookmarks** |
+| **Offline Usability** (`INV-LOCAL-04`) | **Full (Native Bookmarks)** |
+| **Extension Standard** (`INV-LOCAL-05`) | **Manifest V3 Native** |
+| **Resource Footprint** (`INV-LOCAL-06`) | **Zero Idle (Sleeps)** |
+| **Export Portability** (`INV-LOCAL-07`) | **OPML + Windows `.url` Files** |
+| **Data Sovereignty** (`INV-LOCAL-08`) | **User Owns Bookmarks** |
+| **Parser Resiliency** (`INV-LOCAL-09`) | **CDATA & Single Entity Safe** |
+| **License & Auditing** (`INV-LOCAL-10`) | **MIT / 0 Dependencies** |
 
 ---
 
@@ -349,7 +346,7 @@ RSS-BOOK/
 RSS-BOOK has **zero external build or bundling dependencies**. It executes natively on Node.js built-in test runner:
 
 ```bash
-# Run the complete test suite (100 automated tests | 100% green)
+# Run the complete test suite
 npm test
 ```
 
