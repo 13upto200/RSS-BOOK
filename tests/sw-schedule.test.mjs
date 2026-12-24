@@ -61,6 +61,11 @@ test("alarm scheduling skips manual-only feeds when global interval is disabled"
     }
   );
 
+  assert.equal(computeAlarmPlan({ globalIntervalMinutes: 60 }, [{ intervalMinutes: 15 }]).intervalMinutes, 15);
+  const hourly = { globalIntervalMinutes: 60 };
+  assert.equal(shouldUpdateFeedForReason({ intervalMinutes: 15, lastFetch: now - 15 * 60_000 }, "alarm", hourly, now), true);
+  assert.equal(shouldUpdateFeedForReason({ intervalMinutes: 0, lastFetch: now - 15 * 60_000 }, "alarm", hourly, now), false);
+
   assert.equal(
     shouldUpdateFeedForReason(
       { intervalMinutes: 0, lastFetch: 0 },

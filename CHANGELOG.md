@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Fixed - 2026-12-24
+- Feeds with more than 20 new entries: the rest was lost, because the server then answered "unchanged". It now follows with the next update.
+- A feed with a shorter interval than the global one is updated at its own pace. Before, the global interval won.
+- Error messages and entries without a title appear in the language of the browser.
+- Packing stops if a file that is needed was left out because of its name.
 - The options page, the popup and the service worker now share one lock for stored data (`navigator.locks`). Before, each had its own, and a feed could come back after unsubscribing.
 - Unsubscribing during an update no longer leaves a bookmark folder behind.
 - The pages announce the language they are shown in, not always English.

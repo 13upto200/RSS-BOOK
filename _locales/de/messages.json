@@ -1,5 +1,7 @@
 {
-  "uiLanguage": { "message": "de" },
+  "uiLanguage": {
+    "message": "de"
+  },
   "extName": {
     "message": "RSS-BOOK"
   },
@@ -229,5 +231,17 @@
   },
   "notifyEntriesAvailable": {
     "message": "Neue Einträge verfügbar"
+  },
+  "untitled": {
+    "message": "Ohne Titel"
+  },
+  "errAddress": {
+    "message": "Die Adresse muss mit http:// oder https:// beginnen."
+  },
+  "errUnreachable": {
+    "message": "Nicht erreichbar, oder die Adresse führt zu keinem Feed."
+  },
+  "errUpdate": {
+    "message": "Laden fehlgeschlagen. Versuche es noch einmal."
   }
 }
