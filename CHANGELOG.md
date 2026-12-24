@@ -4,6 +4,7 @@
 
 ### Fixed - 2026-12-24
 - Feeds with more than 20 new entries: the rest was lost, because the server then answered "unchanged". It now follows with the next update.
+- Feeds with more than 800 entries no longer deliver the oldest ones again and again.
 - A feed with a shorter interval than the global one is updated at its own pace. Before, the global interval won.
 - Error messages and entries without a title appear in the language of the browser.
 - Packing stops if a file that is needed was left out because of its name.

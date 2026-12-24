@@ -2,7 +2,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-test("entries beyond the first 20 follow with the next update, nothing twice", async () => {
+for (const total of [25, 1000]) test(`${total} entries: those beyond the first 20 follow with the next update, nothing twice`, async () => {
+  const rounds = Math.ceil(total / 20);
   const store = { settings: {}, feeds: { f: { id: "f", url: "https://e.test/feed", enabled: true, title: "Feed", seen: {} } } };
   const marks = [];
   const on = {};
@@ -25,20 +26,20 @@ test("entries beyond the first 20 follow with the next update, nothing twice", a
       }
     }
   };
-  const items = Array.from({ length: 25 }, (_, i) => `<item><title>T${i}</title><link>https://e.test/${i}</link></item>`);
+  const items = Array.from({ length: total }, (_, i) => `<item><title>T${i}</title><link>https://e.test/${i}</link></item>`);
   globalThis.fetch = async (url, init) => init?.headers?.["If-None-Match"]
     ? { ok: false, status: 304, url, headers: new Headers() }
     : { ok: true, status: 200, url, headers: new Headers({ ETag: "v1" }), text: async () => `<rss><channel><title>F</title>${items.join("")}</channel></rss>` };
 
-  await import(`../sw.js?nothing-lost=${Date.now()}`).then((sw) => sw.bootPromise);
+  await import(`../sw.js?nothing-lost=${total}`).then((sw) => sw.bootPromise);
   const update = () => new Promise((resolve) => on.message({ action: "updateFeed", feedId: "f" }, {}, resolve));
 
   assert.deepEqual(await update(), { ok: true });
   assert.equal(marks.length, 20);
+  for (let i = 1; i < rounds; i++) await update();
+  assert.equal(new Set(marks).size, total);
   await update();
-  assert.equal(new Set(marks).size, 25);
-  await update();
-  assert.equal(marks.length, 25);
+  assert.equal(marks.length, total);
   assert.equal(store.feeds.f.lastEtag, "v1", "now the server may answer 'unchanged'");
   assert.equal(store.feeds.f.lastError, "");
 });
