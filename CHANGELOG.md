@@ -5,6 +5,7 @@
 ### Fixed - 2026-12-24
 - The options page, the popup and the service worker now share one lock for stored data (`navigator.locks`). Before, each had its own, and a feed could come back after unsubscribing.
 - Unsubscribing during an update no longer leaves a bookmark folder behind.
+- The pages announce the language they are shown in, not always English.
 - The store package only takes files with ordinary names. Lock files, copies and sync conflicts stay out, names such as `feed-laptop.js` go in.
 
 ### [Bugsweep - Storage, Service Worker, UI & Packaging Resilience] - 2026-11-23

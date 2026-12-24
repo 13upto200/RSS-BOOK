@@ -536,6 +536,11 @@ test("BS-07: i18n.js works without global chrome.i18n and package-extension.mjs 
   const { t, applyI18n } = await import(`../lib/i18n.js?bs07=${Date.now()}`);
   assert.equal(t("popupDone"), "popupDone", "t() must not throw ReferenceError when global chrome is absent");
   assert.doesNotThrow(() => applyI18n({ querySelectorAll: () => [] }));
+  globalThis.chrome = { i18n: { getMessage: (key) => (key === "uiLanguage" ? "de" : "") } };
+  const attributes = {};
+  applyI18n({ querySelectorAll: () => [], documentElement: { setAttribute: (name, value) => { attributes[name] = value; } } });
+  assert.deepEqual(attributes, { lang: "de" });
+  delete globalThis.chrome;
 
   const { buildExtensionPackage, collectPackageEntries } = await import(`../scripts/package-extension.mjs?bs07=${Date.now()}`);
   const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "rss-book-pkg-hygiene-"));

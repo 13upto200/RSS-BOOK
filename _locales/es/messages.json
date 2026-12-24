@@ -1,4 +1,5 @@
 {
+  "uiLanguage": { "message": "es" },
   "extName": { "message": "RSS-BOOK" },
   "extDescription": { "message": "Lector ligero de RSS/Atom que guarda las entradas como marcadores del navegador. Sin cuenta, sin nube y sin seguimiento." },
   "popupUpdateAll": { "message": "Actualizar ahora" },
