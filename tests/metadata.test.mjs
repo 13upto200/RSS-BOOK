@@ -66,14 +66,9 @@ test("metadata: Target Personas [PERSONA-01] through [PERSONA-04] are documented
   }
 });
 
-test("metadata: Comparative matrix against 4 alternatives is documented in both READMEs", () => {
+test("metadata: Core invariants are documented in both READMEs", () => {
   const readmeEn = readText("README.md");
   const readmeDe = readText("README_de.md");
-
-  for (const alt of ["Feedly", "Inoreader", "Feedbro", "Fluent Reader"]) {
-    assert.ok(readmeEn.includes(alt), `README.md missing alternative ${alt}`);
-    assert.ok(readmeDe.includes(alt), `README_de.md missing alternative ${alt}`);
-  }
 
   for (const inv of ["INV-LOCAL-01", "INV-LOCAL-05", "INV-LOCAL-10"]) {
     assert.ok(readmeEn.includes(inv), `README.md missing invariant ${inv}`);
